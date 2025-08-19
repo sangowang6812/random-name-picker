@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机点名器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white rounded-3xl shadow-xl p-8 max-w-lg w-full">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-6">随机点名器</h1>
+
+        <div class="mb-6">
+            <label for="nameInput" class="block text-gray-700 font-semibold mb-2">粘贴名单 (每个名字一行):</label>
+            <textarea id="nameInput" rows="8" class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-200" placeholder="在此处粘贴您的汇报人名单，每行一个名字。&#10;例如:&#10;张三&#10;李四&#10;王五"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between mb-6">
+            <button id="pickButton" class="w-full bg-indigo-600 text-white font-semibold py-3 px-6 rounded-full shadow-lg hover:bg-indigo-700 transition transform hover:scale-105 duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                开始点名
+            </button>
+        </div>
+        
+        <div id="resultContainer" class="text-center">
+            <p id="resultDisplay" class="text-4xl font-extrabold text-indigo-600 my-4 transform transition-transform duration-500 scale-0"></p>
+        </div>
+
+        <!-- Message Box -->
+        <div id="messageBox" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center">
+                <p id="messageText" class="text-gray-800 text-lg mb-4"></p>
+                <button id="closeMessage" class="bg-indigo-600 text-white font-semibold py-2 px-6 rounded-full hover:bg-indigo-700 transition duration-200">
+                    确定
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取页面元素
+        const nameInput = document.getElementById('nameInput');
+        const pickButton = document.getElementById('pickButton');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        const closeMessage = document.getElementById('closeMessage');
+
+        // 显示自定义消息框
+        function showMessage(text) {
+            messageText.textContent = text;
+            messageBox.classList.remove('hidden');
+            messageBox.classList.add('flex');
+        }
+
+        // 关闭自定义消息框
+        closeMessage.addEventListener('click', () => {
+            messageBox.classList.add('hidden');
+            messageBox.classList.remove('flex');
+        });
+
+        // 随机点名逻辑
+        pickButton.addEventListener('click', () => {
+            // 获取输入框内容并按行分割成数组，去除空行和首尾空格
+            const names = nameInput.value.split('\n').map(name => name.trim()).filter(name => name !== '');
+
+            // 检查名单是否为空
+            if (names.length === 0) {
+                showMessage("名单为空，请输入至少一个名字。");
+                return;
+            }
+
+            // 随机选择一个名字
+            const randomIndex = Math.floor(Math.random() * names.length);
+            const selectedName = names[randomIndex];
+
+            // 移除之前的动画类
+            resultDisplay.classList.remove('scale-100');
+            resultDisplay.classList.add('scale-0');
+
+            // 延迟一小段时间，以便动画可以重新播放
+            setTimeout(() => {
+                // 显示结果并添加动画效果
+                resultDisplay.textContent = selectedName;
+                resultDisplay.classList.remove('scale-0');
+                resultDisplay.classList.add('scale-100');
+            }, 50);
+        });
+    </script>
+</body>
+</html>
